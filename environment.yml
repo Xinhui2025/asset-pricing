@@ -1,0 +1,16 @@
+name: ap
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - matplotlib
+  - openpyxl
+  - statsmodels
+  - numpy
+  - linearmodels
+  - scipy
+  - pandas
+  - pyarrow
+  - jupyter
+  - ipykernel
+prefix: C:\Users\Li\miniforge3\envs\ap
