@@ -1,4 +1,4 @@
-# 第 1 天进度记录
+# 第 1 天笔记
 
 - **日期：** 2026-11-09
 - **主题：** 模块 1，基本定价方程与 SDF
@@ -25,12 +25,34 @@
 - 滞后阶数 L = 0, 3, 6, 12, 24 对应 HAC t：4.545, 4.388, 4.402, 4.245, 4.406
 - 结论：均值显著为正，对滞后阶数不敏感
 
+## 自检
+- 未记录
+
+## 当天主线公式
+（据当日笔记整理，未逐式对照教材原文）
+
+$$
+p_t = E_t[m_{t+1}x_{t+1}],\qquad m_{t+1} = \beta\,\frac{u'(c_{t+1})}{u'(c_t)} \tag{1}
+$$
+
+$$
+R^f = 1/E(m) \tag{2}
+$$
+
+$$
+E(R^i) - R^f = -R^f\,\mathrm{cov}(m, R^i) \tag{3}
+$$
+
 ## 遗留问题
 
 1. 滞后阶数的选取规则（如 Newey–West 经验公式）未讨论
 2. statsmodels HAC 的 `use_correction` 默认行为，待查文档
 3. Expected Return-Beta Representation（Cochrane 1.4 之后），第 2 天内容
 4. 函数仍在 notebook 中，择机搬到 `src`；确认 `data/raw/` 已加入 `.gitignore`
+
+## 笔记提醒
+- $R^f = 1/E(m)$ 为总收益（gross），不是净收益
+- Ken French 数据单位为百分数，计算前除以 100
 
 ## 第 2 天预告
 

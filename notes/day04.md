@@ -1,7 +1,7 @@
-# 第 4 天笔记（2026-11-12）
+# 第 4 天笔记
 
-## 主题
-模块 1：幂效用下 σ(m)/E(m) 与 γ 的关系；Cochrane (2005) 第 1 章 Slope 一节
+- **日期：** 2026-11-12
+- **主题：** 模块 1，幂效用下 σ(m)/E(m) 与 γ 的关系；Cochrane (2005) 第 1 章 Slope 一节
 
 ## 推导
 - m = β exp(−γΔln c)，Δln c ~ N(μ, σ²)
@@ -44,12 +44,31 @@
 ## 自检
 - Q1、Q3 正确；Q2 漏答 ρ 一层（0.2 如何得到 250），已补
 
+## 当天主线公式
+（据当日笔记整理，未逐式对照教材原文）
+
+$$
+\frac{\sigma(m)}{E(m)} = \sqrt{e^{\gamma^2\sigma^2(\Delta\ln c)} - 1} \approx \gamma\,\sigma(\Delta\ln c) \tag{1}
+$$
+
+$$
+\gamma \ge \frac{\sqrt{\ln(1+S^2)}}{\sigma(\Delta\ln c)} \tag{2}
+$$
+
+$$
+S = |\rho(\Delta c, R^e)|\,\gamma\,\sigma(\Delta c)\qquad (m \approx -\gamma\Delta c \text{ 近似下}) \tag{3}
+$$
+
 ## 遗留问题
 1. 无套利 ⟹ 正 m 未自证
 2. HJ 边界完整推导（多资产）
 3. 对照原文确认 (1.17)、(1.20) 的准确写法，补 σ(Δc) 口径与对数正态交代处的页码
 4. Newey–West 滞后阶数公式（对照 Newey–West 1994）
 5. 可选：月度复利合成年度收益，直接算年度夏普，与 √12 外推对照
+
+## 笔记提醒
+- 区分 $\rho(m, R^e)$ 与 $\rho(\Delta c, R^e)$；$\rho$ 是相关系数，不是 beta
+- 近似式 $\gamma\sigma$ 同样以对数正态为前提；Day 4 代码位于 `notebooks/day03_sharpe_hj.ipynb`
 
 ## 第 5 天预告
 模块 1 继续：HJ 边界的多资产推导（或 Cochrane 第 2 章），从两资产情形的最小方差 m 开始。

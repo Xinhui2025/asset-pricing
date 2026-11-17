@@ -13,4 +13,4 @@ dependencies:
   - pyarrow
   - jupyter
   - ipykernel
-prefix: C:\Users\Li\miniforge3\envs\ap
+  - pytest

@@ -1,4 +1,5 @@
-data/
+data/raw/
+data/processed/
 output/
 __pycache__/
 .ipynb_checkpoints/
@@ -6,3 +7,4 @@ __pycache__/
 .env
 .vscode/
 *.egg-info/
+.pytest_cache/
