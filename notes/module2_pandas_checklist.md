@@ -9,6 +9,7 @@ s.index = s.index.to_period("M")          # load_fred；load_ff3 同理
 ```
 - 不同数据源对同一个月的日期标注不同：FF、FRED 为月初，**CRSP 为月末交易日**；统一转为 Period 再对齐
 - 验收：`print(type(df.index))` 两边都是 PeriodIndex；合并后行数不为 0
+- 坑：两边索引类型不同（Period 对 Timestamp，或月初对月末），内连接得到空表且不报错
 
 ## A2 单位
 ```python
@@ -38,6 +39,7 @@ z_lag.index = z_lag.index + 1   # 按日期移动一个月
 ```
 - `shift` 按**行**移动；有缺失月份时拿到的不是上个月。CRSP 个股序列常有缺口：按日期移动，或分组后再 shift
 - 验收：抽一对日期核对（如"2020-03 的新值 = 2020-04 的旧值"）
+- 坑：**前视偏差**——排序或回归用到的特征必须是当时已公布的（如用上一财年账面价值，并留出公布滞后）；错一期不报错
 
 ## A5 子样本与共同样本
 ```python
@@ -55,6 +57,10 @@ cg_arr = df["cg"].to_numpy()
 assert x4.shape[0] == cg_arr.shape[0] == len(df)
 ```
 - 先在 DataFrame 完成全部对齐，再从同一个 df 取所有数组，用 assert 检查长度
+- 坑：对齐之后忘了从 df 重新取 x，仍在用对齐前的旧数组
 
 ## 模块 2 新增、模块 1 未练过
 `groupby`（按月算 NYSE 断点）、`qcut`（分组）、价值加权平均、`merge` 的一对多匹配
+
+## 通用
+- 函数内部只用传入的参数，不引用外层变量，也不与外层变量重名（D12 C2：函数内用了外层 df；D13：函数内 g 与全局 g 重名）
