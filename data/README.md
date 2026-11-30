@@ -50,3 +50,22 @@
 | 样本期 | `GS10`：1953-04 至 2026-10，共 883 个月；`TB3MS`：1934-01 至 2026-10，共 1114 个月；均无缺失 |
 | 注意 | 月内平均值在月末才完全可知；作为工具变量 $z_t$ 时与第 $t+1$ 月收益配对 |
 | 使用 | Day 7（期限利差 $z_t$ = GS10 − TB3MS，构造管理组合） |
+
+## CRSP 月度个股（CIZ，Version 2）
+
+| 项目 | 内容 |
+|---|---|
+| 文件名 | `data/raw/crsp_msf_ciz_1960_2025.zip`（67.6 MB；zip 内为单个 csv，pandas 可直接读取） |
+| 来源 | WRDS → CRSP → Annual Update → Stock - Version 2 (CIZ) → Monthly Stock File |
+| WRDS 表 | `crspa.wrds_msfv2_query`；查询编号 11960225 |
+| 下载日期 | 2026-11-27 |
+| 查询条件 | MthCalDt 1960-01-01 至 2025-12-31；Search the entire database；无条件筛选；输出 csv、zip 压缩、日期格式 YYYY-MM-DD |
+| 字段 | 选中 18 个：PERMNO、PERMCO、MthCalDt、MthRet、MthRetx、MthRetFlg、MthPrc、MthPrcFlg、ShrOut、ShareType、SecurityType、SecuritySubType、USIncFlg、IssuerType、PrimaryExch、ConditionalType、TradingStatusFlg、SICCD；WRDS 自动附带 2 个：HdrCUSIP、Ticker |
+| 规模 | 4,947,859 行 × 20 列（与 WRDS Result Count 一致） |
+| 样本期 | 1960-01 至 2025-12，共 792 个月（年度更新，最新只到上一年 12 月） |
+| 日期 | MthCalDt 为文本 YYYY-MM-DD，读取后转为月度 Period（列 `month`） |
+| 单位 | MthRet、MthRetx：小数（最小值 −1）；ShrOut：千股；市值 \|MthPrc\| × ShrOut：千美元（Apple 2025-12 约 4.017e9 千美元） |
+| 退市收益 | 已并入退市当月的 MthRet，标记 MthRetFlg = DE；样本期内退出的 29,283 只股票中，最后一行 28,821 只为 DE。CRSP 不对缺失的退市收益补值 |
+| 已知问题 | ① (PERMNO, month) 重复 105,125 行，其中 98,661 行整行重复；约 3,259 组仅描述信息不同（收益、价格、股数相同）。② TradingStatusFlg = D 共 32,317 行，几乎都是退出股票的最后一行；按当月属性筛选普通股会删掉退市月 |
+| 读取 | `notebooks/day14_crsp_load.ipynb`（暂未写成 `src/ap/` 函数） |
+| 使用 | Day 14（模块 2 数据初查） |
