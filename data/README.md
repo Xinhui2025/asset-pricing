@@ -66,6 +66,20 @@
 | 日期 | MthCalDt 为文本 YYYY-MM-DD，读取后转为月度 Period（列 `month`） |
 | 单位 | MthRet、MthRetx：小数（最小值 −1）；ShrOut：千股；市值 \|MthPrc\| × ShrOut：千美元（Apple 2025-12 约 4.017e9 千美元） |
 | 退市收益 | 已并入退市当月的 MthRet，标记 MthRetFlg = DE；样本期内退出的 29,283 只股票中，最后一行 28,821 只为 DE。CRSP 不对缺失的退市收益补值 |
-| 已知问题 | ① (PERMNO, month) 重复 105,125 行，其中 98,661 行整行重复；约 3,259 组仅描述信息不同（收益、价格、股数相同）。② TradingStatusFlg = D 共 32,317 行，几乎都是退出股票的最后一行；按当月属性筛选普通股会删掉退市月 |
-| 读取 | `notebooks/day14_crsp_load.ipynb`（暂未写成 `src/ap/` 函数） |
-| 使用 | Day 14（模块 2 数据初查） |
+| 已知问题 | ① (PERMNO, month) 重复 105,125 行，其中 98,661 行整行重复；约 3,259 组仅描述信息不同（收益、价格、股数相同）。② TradingStatusFlg = D 共 32,317 行，几乎都是退出股票的最后一行；按当月属性筛选普通股会删掉退市月。处理规则见下节 |
+| 读取 | `notebooks/day14_crsp_load.ipynb`（初查）；`notebooks/day15_crsp_clean.ipynb`（清洗）；暂未写成 `src/ap/` 函数 |
+| 使用 | Day 14（模块 2 数据初查）；Day 15（清洗，生成下节面板） |
+
+## CRSP 月度清洗面板（处理后数据）
+
+| 项目 | 内容 |
+|---|---|
+| 文件名 | `data/processed/crsp_monthly_clean.parquet`（约 140 MB） |
+| 生成方式 | `notebooks/day15_crsp_clean.ipynb` 从上节原始文件生成（Restart → Run All 可重现）；生成日期 2026-12-02 |
+| 规模 | 4,890,926 行，(PERMNO, month) 唯一；`in_universe` 为 True 的 3,490,755 行 |
+| 去重 | ① 删整行重复 53,674 行；② 退市月的 A/D 两行（3,259 组）删 D 留 A，`split_delist` = True。依据：全在最后一个月，两行 MthRet 相同且为 DE |
+| 股票池 | `in_universe`：8 个属性条件全部用 t−1 月的值（`_lag` 列），并要求 `me_lag` > 0；条件见 `notes/crsp_codes.md` |
+| 退市收益 | 不补值。退出股票中非 DE 462 只保留原值，NT 16 只收益缺失；股票池内退市月保留 99.94% |
+| 新增列 | `month`（月度 Period）；`me`（千美元）；8 个属性与 `me` 的 `_lag` 列；`month_lag`；`split_delist`；`in_universe` |
+| 注意 | 判断退市以 TradingStatusFlg = D 为准；2025-12 退市 71 只，最后一行也在 2025-12 |
+| 读取 | `pd.read_parquet("../data/processed/crsp_monthly_clean.parquet")`（需要 pyarrow） |

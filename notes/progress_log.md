@@ -20,6 +20,7 @@
 | 2026-11-25 | 12 | 1 | 定价误差分解与 γ̂；去掉 2020 的稳健性检查；hj_distance 条件数检查；σ(Δc) 口径；模块 1 结束检查 | Q1 Q13 Q20 |
 | 2026-11-26 | 13 | 1 | 模块 1 详细回顾：T2 投影、T3 二次型；重推 ★4/5/6/8；B 组代码 | Q1 Q13 Q20 |
 | 2026-11-26 至 11-30 | 14 | 2 | 退市偏差、VW 权重用 ME_{t-1}；CRSP CIZ 月度数据下载与初查（T1–T6） | Q1 Q13 Q20 Q23 Q24 Q25 Q26 |
+| 2026-12-01 至 12-02 | 15 | 2 | t−1 筛选的信息集原则；CRSP 去重、退市收益核对、t−1 筛选；存清洗面板 | Q1 Q13 Q20 Q26 |
 
 ## 遗留问题总表
 
@@ -47,7 +48,8 @@
 | Q20 | 加入管理组合后 δ 上升的显著性（模块 3 GMM） | D7 | 未解决 |
 | Q21 | 正交分解理解待巩固："把 1 投影"的数值例子、(w, n) 作为坐标 | D9 | D10 已解决 |
 | Q22 | 在 delta_curve 中计算 E(mR^e) 两项，确认 cov 符号与 δ 最低点对应 | D11 | D12 已解决（第二项随 γ 变负，由 2020-03 主导） |
-| Q23 | (PERMNO, month) 去重：整行重复直接去掉；约 3,259 组仅描述信息不同，保留哪行（补下载 secinfostartdt，或任选并记录） | D14 | 未解决 |
-| Q24 | 普通股筛选会删掉退市月（退出股票最后一行 99% 为 TradingStatusFlg = D）；改用 t−1 月属性筛选，保留第 t 月收益 | D14 | 未解决 |
-| Q25 | DE 标记下退市收益的来源；是否需要 Shumway (1997) −30% 补值；用 WRDS Delisting Information 表核对 | D14 | 未解决 |
-| Q26 | 代码对照表：TradingStatusFlg（A/X/D/H/S）、MthRetFlg（DE/IP/CR/MP/GP/NT/NS）、ShareType 等，查 WRDS Variable Descriptions | D14 | 未解决 |
+| Q23 | (PERMNO, month) 去重：整行重复直接去掉；约 3,259 组仅描述信息不同，保留哪行（补下载 secinfostartdt，或任选并记录） | D14 | D15 已解决（删整行重复；退市月 A/D 两行删 D 留 A，标记 split_delist；依据：全在最后一个月、两行 MthRet 相同） |
+| Q24 | 普通股筛选会删掉退市月（退出股票最后一行 99% 为 TradingStatusFlg = D）；改用 t−1 月属性筛选，保留第 t 月收益 | D14 | D15 已解决（8 个条件改用 t−1 属性并加 ME_{t-1}>0；股票池内退市月保留 99.94%） |
+| Q25 | DE 标记下退市收益的来源；是否需要 Shumway (1997) −30% 补值；用 WRDS Delisting Information 表核对 | D14 | D15 已解决（退出 29,283 只中 DE 28,821；非 DE 462 只保留原值，NT 16 只缺失、不补值；不下载 Delisting 表，留待与 FF 核对时检验） |
+| Q26 | 代码对照表：TradingStatusFlg（A/X/D/H/S）、MthRetFlg（DE/IP/CR/MP/GP/NT/NS）、ShareType 等，查 WRDS Variable Descriptions | D14 | 部分解决（MthRetFlg 已核实；其余见 `notes/crsp_codes.md` 草稿） |
+| Q27 | DE 行 28,892 比退出股票最后一行为 DE 的 28,821 多 71 | D15 | D15 已解决（2025-12 退市 71 只，按"最后一行早于 2025-12"被计为仍在交易；判断退市以 TradingStatusFlg = D 为准） |
