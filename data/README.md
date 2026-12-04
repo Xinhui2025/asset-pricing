@@ -83,3 +83,28 @@
 | 新增列 | `month`（月度 Period）；`me`（千美元）；8 个属性与 `me` 的 `_lag` 列；`month_lag`；`split_delist`；`in_universe` |
 | 注意 | 判断退市以 TradingStatusFlg = D 为准；2025-12 退市 71 只，最后一行也在 2025-12 |
 | 读取 | `pd.read_parquet("../data/processed/crsp_monthly_clean.parquet")`（需要 pyarrow） |
+
+## Compustat 年度基本面
+
+| 项目 | 内容 |
+|---|---|
+| 文件名 | `data/raw/comp_funda_1959_2025.zip`（zip 内为单个 csv） |
+| 来源 | WRDS → Compustat - Capital IQ → Compustat → North America - Daily → Fundamentals Annual |
+| 下载日期 | 2026-12-04 |
+| 查询条件 | datadate 1959-01 至 2025-12；Consolidation = C；Industry Format = INDL（取消默认的 FS）；Data Format = STD；Currency = USD、CAD；Company Status = A、I；全库，无条件语句 |
+| 变量 | gvkey, datadate, fyear, seq, ceq, pstk, pstkrv, pstkl, txditc, at, lt（WRDS 另附 costat, curcd, datafmt, indfmt, consol, tic） |
+| 规模 | 591,316 行；datadate 1959–2025 |
+| 依据 | WRDS 研究应用 "Fama-French Factors (Python)" 的查询条件；BE 定义见 Ken French 网站 Variable Definitions |
+| 注意 | gvkey 须按字符串读取（前导零）；文件无 popsrc 列 |
+
+## CRSP/Compustat Merged 链接表
+
+| 项目 | 内容 |
+|---|---|
+| 文件名 | `data/raw/ccm_linktable.zip`（zip 内为单个 csv） |
+| 来源 | WRDS → CRSP → Annual Update → CRSP/Compustat Merged → Compustat CRSP Link |
+| 下载日期 | 2026-12-04 |
+| 查询条件 | 全库；Link Types 全选（LC, LU, LS, LX, LD, LN, NR, NU）；Link primary 全选；不筛选，规则在本地实现 |
+| 变量 | gvkey, tic, LINKPRIM, LIID, LINKTYPE, LPERMNO, LPERMCO, LINKDT, LINKENDDT（列名为大写） |
+| 规模 | 110,130 行 |
+| 注意 | LINKENDDT 有 20,369 个取值为 "E"（推断为仍有效，待对照 CCM 文档核实）；N 开头的链接类型 LPERMNO 为空 |
