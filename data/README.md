@@ -19,6 +19,23 @@
 | 读取 | `ap.data.load_ff3(path)`：自动定位表头、截去年度表、转为小数 |
 | 使用 | Day 1、Day 3、Day 4、Day 5 |
 
+## Ken French 6 组合：规模 × B/M（2×3，月度）
+
+| 项目 | 内容 |
+|---|---|
+| 文件名 | `data/raw/6_Portfolios_2x3.csv`（由 `6_Portfolios_2x3_CSV.zip` 解压，未改名） |
+| 来源 | Kenneth R. French Data Library，6 Portfolios Formed on Size and Book-to-Market (2 x 3)（CSV） |
+| 网址 | https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/ftp/6_Portfolios_2x3_CSV.zip ；说明页 https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/Data_Library/six_portfolios.html |
+| 下载日期 | 2026-12-11 |
+| 查询条件 | 无（直接下载 CSV） |
+| 版本 | 文件头注明由 202610 CRSP 数据库生成（三因子文件为 202609，两者相差一期） |
+| 结构 | 一个文件含多张表，每张表前有一行标题、一行列名：月度 VW 收益（第 15 行标题，第 17–1220 行数据）、月度 EW 收益、年度 VW、年度 EW、公司数、平均市值、VW 平均 BE/ME（两种分母）、OP、投资 |
+| 列名 | SMALL LoBM、ME1 BM2、SMALL HiBM、BIG LoBM、ME2 BM2、BIG HiBM，对应 SL、SN、SH、BL、BN、BH |
+| 单位 | 百分数（读取后除以 100）；缺失记为 −99.99 或 −999 |
+| 月度样本期 | 1926-07 至 2026-10，共 1,204 个月；月度 VW 收益无缺失代码 |
+| 口径说明 | 6 月末分组；BE/ME = 上一日历年最后一个财年末的 BE ÷ 上年 12 月 ME；断点与组合均包含公用事业与金融业 |
+| 使用 | Day 21（HML 排查，Q35） |
+
 ## FRED 消费与人口（月度）
 
 | 项目 | 内容 |

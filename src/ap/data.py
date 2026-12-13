@@ -57,3 +57,63 @@ def load_ff3(path):
     df.index = pd.to_datetime(df["date"], format="%Y%m").dt.to_period("M")
     df.index.name = "date"
     return df[FF3_COLS] / 100
+
+
+FF6_COLS = ["SL", "SN", "SH", "BL", "BN", "BH"]
+FF6_RAW = ["SMALL LoBM", "ME1 BM2", "SMALL HiBM", "BIG LoBM", "ME2 BM2", "BIG HiBM"]
+
+
+def load_ff6(path):
+    """
+    读取 Ken French 2×3 六组合 CSV（6_Portfolios_2x3.csv）中的月度 VW 收益表
+
+    参数
+    ----
+    path: CSV 文件路径
+
+    返回
+    ----
+    DataFrame：索引为月度 PeriodIndex（名为 date），
+    列为 SL、SN、SH、BL、BN、BH，单位为小数（原文件百分数已除以 100）
+
+    处理
+    ----
+    定位标题 "Average Value Weighted Returns -- Monthly"，下一行为列名；
+    读到第一个空行为止（即只取第一张表，不含 EW 表与年度表）；
+    原列名 SMALL LoBM … BIG HiBM 依次改为 SL … BH
+
+    异常
+    ----
+    找不到标题、列名不符、出现缺失值或 -99.99 / -999 缺失代码时抛出 ValueError
+    """
+    path = Path(path)
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    title = next((i for i, line in enumerate(lines)
+                  if "Average Value Weighted Returns -- Monthly" in line), None)
+    if title is None:
+        raise ValueError("找不到月度 VW 收益表的标题行")
+
+    header = [c.strip() for c in lines[title + 1].split(",")]
+    if header[1:] != FF6_RAW:
+        raise ValueError(f"列名不符：{header[1:]}")
+
+    rows = []
+    for line in lines[title + 2:]:
+        if not line.strip():
+            break
+        rows.append([c.strip() for c in line.split(",")])
+
+    df = pd.DataFrame(rows, columns=["date"] + FF6_COLS)
+    if not df["date"].str.fullmatch(r"\d{6}").all():
+        raise ValueError("存在非 YYYYMM 格式的日期行")
+
+    for col in FF6_COLS:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    if df[FF6_COLS].isna().any().any():
+        raise ValueError("存在缺失值或无法解析的数值")
+    if (df[FF6_COLS] <= -99.99).any().any():
+        raise ValueError("存在 -99.99 或 -999 缺失代码")
+
+    df.index = pd.to_datetime(df["date"], format="%Y%m").dt.to_period("M")
+    df.index.name = "date"
+    return df[FF6_COLS] / 100
