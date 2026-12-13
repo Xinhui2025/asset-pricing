@@ -36,6 +36,40 @@
 | 口径说明 | 6 月末分组；BE/ME = 上一日历年最后一个财年末的 BE ÷ 上年 12 月 ME；断点与组合均包含公用事业与金融业 |
 | 使用 | Day 21（HML 排查，Q35） |
 
+## Ken French 动量因子 Mom（月度）
+
+| 项目 | 内容 |
+|---|---|
+| 文件名 | `data/raw/F-F_Momentum_Factor.csv`（由 `F-F_Momentum_Factor_CSV.zip` 解压，未改名） |
+| 来源 | Kenneth R. French Data Library，Momentum Factor (Mom)（CSV） |
+| 网址 | https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/ftp/F-F_Momentum_Factor_CSV.zip ；说明页 https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/Data_Library/det_mom_factor.html |
+| 下载日期 | 2026-12-13 |
+| 查询条件 | 无（直接下载 CSV） |
+| 版本 | 文件头注明由 202610 CRSP 数据库生成 |
+| 结构 | 前 12 行为说明；第 14 行为列名 `,Mom`；第 15–1212 行为月度数据；之后为年度表（标题 "Annual Factors:"） |
+| 列名 | Mom（即 UMD） |
+| 单位 | 百分数（读取后除以 100）；缺失记为 −99.99 或 −999 |
+| 月度样本期 | 1927-01 至 2026-10，共 1,198 个月；无缺失代码 |
+| 口径说明 | 每月形成；规模断点为上月末 NYSE 市值中位数；prior 收益为 −12 至 −2 月，断点为 NYSE 第 30/70 分位；Mom = ½(SH+BH) − ½(SL+BL)；含 NYSE、AMEX、NASDAQ |
+| 使用 | Day 23（UMD 与 French 核对） |
+
+## Ken French 6 组合：规模 × 动量（2×3，月度）
+
+| 项目 | 内容 |
+|---|---|
+| 文件名 | `data/raw/6_Portfolios_ME_Prior_12_2.csv`（由 `6_Portfolios_ME_Prior_12_2_CSV.zip` 解压，未改名） |
+| 来源 | Kenneth R. French Data Library，6 Portfolios Formed on Size and Momentum (2 x 3)（CSV） |
+| 网址 | https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/ftp/6_Portfolios_ME_Prior_12_2_CSV.zip |
+| 下载日期 | 2026-12-13 |
+| 查询条件 | 无（直接下载 CSV） |
+| 版本 | 文件头注明由 202610 CRSP 数据库生成 |
+| 结构 | 一个文件含多张表，每张表前有一行标题、一行列名：月度 VW 收益（第 11 行标题，第 13–1210 行数据）、月度 EW 收益、年度 VW、年度 EW、公司数、平均市值、EW / VW 平均 prior 收益 |
+| 列名 | SMALL LoPRIOR、ME1 PRIOR2、SMALL HiPRIOR、BIG LoPRIOR、ME2 PRIOR2、BIG HiPRIOR，对应 SL、SN、SH、BL、BN、BH（L/H 指 prior 收益低/高） |
+| 单位 | 百分数（读取后除以 100）；缺失记为 −99.99 或 −999 |
+| 月度样本期 | 1927-01 至 2026-10，共 1,198 个月；月度 VW 收益无缺失代码 |
+| 口径说明 | 每月形成；ME 为上月末市值；PRIOR_RET 为 −12 至 −2 月 |
+| 使用 | Day 23（UMD 不达标时逐格排查） |
+
 ## FRED 消费与人口（月度）
 
 | 项目 | 内容 |
