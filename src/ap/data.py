@@ -63,13 +63,15 @@ FF6_COLS = ["SL", "SN", "SH", "BL", "BN", "BH"]
 FF6_RAW = ["SMALL LoBM", "ME1 BM2", "SMALL HiBM", "BIG LoBM", "ME2 BM2", "BIG HiBM"]
 
 
-def load_ff6(path):
+def load_ff6(path, raw_cols=FF6_RAW):
     """
     读取 Ken French 2×3 六组合 CSV（6_Portfolios_2x3.csv）中的月度 VW 收益表
 
     参数
     ----
     path: CSV 文件路径
+    raw_cols: 原文件列名（6 个，依次对应 SL … BH）；默认为 BM 分组的列名，
+              动量分组（6_Portfolios_ME_Prior_12_2.csv）传入 FF_MOM6_RAW
 
     返回
     ----
@@ -94,7 +96,7 @@ def load_ff6(path):
         raise ValueError("找不到月度 VW 收益表的标题行")
 
     header = [c.strip() for c in lines[title + 1].split(",")]
-    if header[1:] != FF6_RAW:
+    if header[1:] != raw_cols:
         raise ValueError(f"列名不符：{header[1:]}")
 
     rows = []
@@ -117,3 +119,55 @@ def load_ff6(path):
     df.index = pd.to_datetime(df["date"], format="%Y%m").dt.to_period("M")
     df.index.name = "date"
     return df[FF6_COLS] / 100
+
+
+FF_MOM6_RAW = ["SMALL LoPRIOR", "ME1 PRIOR2", "SMALL HiPRIOR",
+               "BIG LoPRIOR", "ME2 PRIOR2", "BIG HiPRIOR"]
+
+
+def load_ff_mom(path):
+    """
+    读取 Ken French 动量因子 CSV（F-F_Momentum_Factor.csv）的月度部分
+
+    参数
+    ----
+    path: CSV 文件路径
+
+    返回
+    ----
+    Series：名为 UMD，索引为月度 PeriodIndex（名为 date），单位为小数
+
+    处理
+    ----
+    定位第一个以 ",Mom" 开头的表头行（第 4 行说明文字以 "Mom" 开头但无逗号，不会误认）；
+    read_csv 读入其后全部内容，只保留日期为 6 位 YYYYMM 的月度行，
+    即去掉年度表（4 位年份）和文字行
+
+    异常
+    ----
+    找不到表头行、出现缺失值或 -99.99 / -999 缺失代码时抛出 ValueError
+    """
+    path = Path(path)
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    start = next((i for i, line in enumerate(lines)
+                  if line.replace(" ", "").startswith(",Mom")), None)
+    if start is None:
+        raise ValueError("找不到以 ',Mom' 开头的表头行")
+
+    df = pd.read_csv(path, skiprows=start)
+    df.columns = [str(c).strip() for c in df.columns]
+    df = df.rename(columns={df.columns[0]: "date"})
+
+    df["date"] = df["date"].astype(str).str.strip()
+    df = df[df["date"].str.fullmatch(r"\d{6}")].copy()
+
+    df["Mom"] = pd.to_numeric(df["Mom"], errors="coerce")
+    if df["Mom"].isna().any():
+        raise ValueError("存在缺失值或无法解析的数值")
+    if (df["Mom"] <= -99.99).any():
+        raise ValueError("存在 -99.99 或 -999 缺失代码")
+
+    s = df["Mom"] / 100
+    s.index = pd.to_datetime(df["date"], format="%Y%m").dt.to_period("M")
+    s.index.name = "date"
+    return s.rename("UMD")
