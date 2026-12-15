@@ -63,15 +63,22 @@ FF6_COLS = ["SL", "SN", "SH", "BL", "BN", "BH"]
 FF6_RAW = ["SMALL LoBM", "ME1 BM2", "SMALL HiBM", "BIG LoBM", "ME2 BM2", "BIG HiBM"]
 
 
-def load_ff6(path, raw_cols=FF6_RAW):
+FF6_TITLES = {
+    "vw": "Average Value Weighted Returns -- Monthly",
+    "ew": "Average Equal Weighted Returns -- Monthly",
+}
+
+
+def load_ff6(path, raw_cols=FF6_RAW, weighting="vw"):
     """
-    读取 Ken French 2×3 六组合 CSV（6_Portfolios_2x3.csv）中的月度 VW 收益表
+    读取 Ken French 2×3 六组合 CSV（6_Portfolios_2x3.csv）中的月度 VW 或 EW 收益表
 
     参数
     ----
     path: CSV 文件路径
     raw_cols: 原文件列名（6 个，依次对应 SL … BH）；默认为 BM 分组的列名，
               动量分组（6_Portfolios_ME_Prior_12_2.csv）传入 FF_MOM6_RAW
+    weighting: "vw"（默认，价值加权）或 "ew"（等权）
 
     返回
     ----
@@ -80,20 +87,24 @@ def load_ff6(path, raw_cols=FF6_RAW):
 
     处理
     ----
-    定位标题 "Average Value Weighted Returns -- Monthly"，下一行为列名；
-    读到第一个空行为止（即只取第一张表，不含 EW 表与年度表）；
+    定位标题（FF6_TITLES[weighting]，即 "Average Value/Equal Weighted Returns -- Monthly"），
+    下一行为列名；读到第一个空行为止（只取该月度表，不含另一种加权的表与年度表）；
     原列名 SMALL LoBM … BIG HiBM 依次改为 SL … BH
 
     异常
     ----
-    找不到标题、列名不符、出现缺失值或 -99.99 / -999 缺失代码时抛出 ValueError
+    weighting 不是 "vw" / "ew"、找不到标题、列名不符、出现缺失值或 -99.99 / -999 缺失代码时
+    抛出 ValueError
     """
+    if weighting not in FF6_TITLES:
+        raise ValueError(f'weighting 应为 "vw" 或 "ew"，收到 {weighting!r}')
+    title_text = FF6_TITLES[weighting]
+
     path = Path(path)
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    title = next((i for i, line in enumerate(lines)
-                  if "Average Value Weighted Returns -- Monthly" in line), None)
+    title = next((i for i, line in enumerate(lines) if title_text in line), None)
     if title is None:
-        raise ValueError("找不到月度 VW 收益表的标题行")
+        raise ValueError(f"找不到标题行：{title_text}")
 
     header = [c.strip() for c in lines[title + 1].split(",")]
     if header[1:] != raw_cols:
